@@ -17,7 +17,7 @@ class ProductSearchScorerTest {
     private final ProductSearchScorer scorer = new ProductSearchScorer(
             new TextNormalizer(), new DamerauLevenshteinFuzzyMatcher(), new SearchProperties(0.6));
 
-    private final Product meatballs = product("Swedish Meatballs", "Food");
+    private final Product meatballs = product("Swedish Meatballs");
 
     @Test
     void exactWordScoresTop() {
@@ -61,7 +61,7 @@ class ProductSearchScorerTest {
 
     @Test
     void normalizesAccentsBeforeMatching() {
-        Product creme = product("Crème Brûlée", "Food");
+        Product creme = product("Crème Brûlée");
         assertThat(scorer.relevance("creme", creme)).isEqualTo(1.0);
     }
 
@@ -70,8 +70,8 @@ class ProductSearchScorerTest {
         assertThat(scorer.relevance("   ", meatballs)).isZero();
     }
 
-    private static Product product(String name, String category) {
-        return new Product(UUID.randomUUID(), name, category,
+    private static Product product(String name) {
+        return new Product(UUID.randomUUID(), name, "Food",
                 name + " description", new BigDecimal("10.00"), "https://ikea.com/x.jpg");
     }
 }

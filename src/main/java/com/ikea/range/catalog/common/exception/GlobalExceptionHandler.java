@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
         for (var error : ex.getBindingResult().getFieldErrors()) {
             fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
         }
-        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
+        return build(request, fieldErrors);
     }
 
     // Missing or non-JSON body
@@ -87,9 +87,8 @@ public class GlobalExceptionHandler {
                 "An unexpected error occurred", request, null);
     }
 
-    private ResponseEntity<ErrorResponse> build(HttpStatus status, String error,
-                                                HttpServletRequest request, Map<String, String> fieldErrors) {
-        return build(status, error, error, request, fieldErrors);
+    private ResponseEntity<ErrorResponse> build(HttpServletRequest request, Map<String, String> fieldErrors) {
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", "Validation failed", request, fieldErrors);
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message,
