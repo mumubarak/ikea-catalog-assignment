@@ -34,8 +34,7 @@ public class GlobalExceptionHandler {
 
     // Missing or non-JSON body
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex,
-                                                          HttpServletRequest request) {
+    public ResponseEntity<ErrorResponse> handleUnreadable(HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Malformed request body",
                 "Request body is missing or not valid JSON", request, null);
     }
@@ -73,8 +72,7 @@ public class GlobalExceptionHandler {
 
     // Unknown route
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException ex,
-                                                          HttpServletRequest request) {
+    public ResponseEntity<ErrorResponse> handleNoResource(HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "Not found",
                 "No endpoint " + request.getMethod() + " " + request.getRequestURI(), request, null);
     }

@@ -99,6 +99,14 @@ The natural next steps, roughly in priority order:
   and structured logging/tracing.
 - **API versioning** (`/api/v1/...`) and a CI pipeline that runs the tests on every push.
 - **Docker hardening** — run as a non-root user and add a container health check.
+- **Configuration** — externalize settings (port, search threshold, pagination defaults) to
+  `application.properties` or environment variables.
+- **Rate limiting** — prevent abuse of the search endpoint.
+- **Internationalization** — support multiple languages and character sets in search.
+- Multiple **environments** (dev, staging, prod) with separate configs and secrets.
+- gitignore, CI/CD, and deployment scripts for a real-world workflow.
+- configurable logging levels and structured logs for easier debugging in production.
+- docker-compose for local development with a database.
 
 ---
 
