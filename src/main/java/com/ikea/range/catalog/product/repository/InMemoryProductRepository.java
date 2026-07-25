@@ -36,6 +36,11 @@ public class InMemoryProductRepository implements ProductRepository {
     }
 
     @Override
+    public List<Product> findAll() {
+        return List.copyOf(byName.values());
+    }
+
+    @Override
     public List<Product> findAll(int offset, int limit) {
         // Already ordered by name, so just walk the requested window.
         return byName.values().stream()

@@ -13,6 +13,9 @@ public interface ProductRepository {
 
     Optional<Product> findById(UUID id);
 
+    // Every product, name-ordered. Used by full-scan features like search.
+    List<Product> findAll();
+
     // Ordered page slice; offset/limit keep this free of any pagination DTO.
     List<Product> findAll(int offset, int limit);
 

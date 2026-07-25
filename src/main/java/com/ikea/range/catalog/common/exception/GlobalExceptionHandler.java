@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -37,6 +38,14 @@ public class GlobalExceptionHandler {
                                                           HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Malformed request body",
                 "Request body is missing or not valid JSON", request, null);
+    }
+
+    // Required query/path parameter is missing (e.g. /search without ?query)
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParam(MissingServletRequestParameterException ex,
+                                                            HttpServletRequest request) {
+        String message = "Required parameter '" + ex.getParameterName() + "' is missing";
+        return build(HttpStatus.BAD_REQUEST, "Missing parameter", message, request, null);
     }
 
     // Parameter can't be converted (e.g. bad UUID)
