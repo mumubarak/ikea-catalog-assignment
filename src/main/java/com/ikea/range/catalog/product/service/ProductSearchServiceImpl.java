@@ -1,6 +1,6 @@
 package com.ikea.range.catalog.product.service;
 
-import com.ikea.range.catalog.common.search.FuzzyMatcher;
+import com.ikea.range.catalog.common.search.SearchProperties;
 import com.ikea.range.catalog.product.dto.response.ProductResponse;
 import com.ikea.range.catalog.product.mapper.ProductMapper;
 import com.ikea.range.catalog.product.model.Product;
@@ -17,15 +17,15 @@ public class ProductSearchServiceImpl implements ProductSearchService {
 
     private static final Logger log = LoggerFactory.getLogger(ProductSearchServiceImpl.class);
 
-    // Minimum relevance to be considered a match.
-    private static final double MATCH_THRESHOLD = 0.6;
-
     private final ProductRepository repository;
-    private final FuzzyMatcher matcher;
+    private final ProductSearchScorer scorer;
+    private final double threshold;
 
-    public ProductSearchServiceImpl(ProductRepository repository, FuzzyMatcher matcher) {
+    public ProductSearchServiceImpl(ProductRepository repository, ProductSearchScorer scorer,
+                                    SearchProperties properties) {
         this.repository = repository;
-        this.matcher = matcher;
+        this.scorer = scorer;
+        this.threshold = properties.threshold();
     }
 
     @Override
@@ -36,21 +36,14 @@ public class ProductSearchServiceImpl implements ProductSearchService {
         }
 
         List<ProductResponse> results = repository.findAll().stream()
-                .map(product -> new Scored(product, relevance(query, product)))
-                .filter(scored -> scored.score() >= MATCH_THRESHOLD)
+                .map(product -> new Scored(product, scorer.relevance(query, product)))
+                .filter(scored -> scored.score() >= threshold)
                 .sorted(Comparator.comparingDouble(Scored::score).reversed())
                 .map(scored -> ProductMapper.toResponse(scored.product()))
                 .toList();
 
         log.info("Search query='{}' matched {} product(s)", query, results.size());
         return results;
-    }
-
-    // Best match across the fields a shopper would search by.
-    private double relevance(String query, Product product) {
-        return Math.max(
-                matcher.score(query, product.name()),
-                matcher.score(query, product.category()));
     }
 
     private record Scored(Product product, double score) {

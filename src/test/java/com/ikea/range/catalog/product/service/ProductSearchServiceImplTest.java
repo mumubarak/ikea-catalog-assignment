@@ -1,6 +1,8 @@
 package com.ikea.range.catalog.product.service;
 
 import com.ikea.range.catalog.common.search.DamerauLevenshteinFuzzyMatcher;
+import com.ikea.range.catalog.common.search.SearchProperties;
+import com.ikea.range.catalog.common.search.TextNormalizer;
 import com.ikea.range.catalog.product.dto.response.ProductResponse;
 import com.ikea.range.catalog.product.model.Product;
 import com.ikea.range.catalog.product.repository.ProductRepository;
@@ -28,8 +30,15 @@ class ProductSearchServiceImplTest {
     private final Product meatballs = product("Swedish Meatballs");
     private final Product jam = product("Lingonberry Jam");
 
+    private ProductSearchServiceImpl newService() {
+        SearchProperties properties = new SearchProperties(0.6);
+        ProductSearchScorer scorer = new ProductSearchScorer(
+                new TextNormalizer(), new DamerauLevenshteinFuzzyMatcher(), properties);
+        return new ProductSearchServiceImpl(repository, scorer, properties);
+    }
+
     void setUp() {
-        service = new ProductSearchServiceImpl(repository, new DamerauLevenshteinFuzzyMatcher());
+        service = newService();
         lenient().when(repository.findAll()).thenReturn(List.of(meatballs, jam));
     }
 
@@ -53,8 +62,17 @@ class ProductSearchServiceImplTest {
     }
 
     @Test
+    void findsProductForMultiWordQuery() {
+        setUp();
+
+        List<ProductResponse> results = service.search("swedish meatballs");
+
+        assertThat(results).extracting(ProductResponse::name).containsExactly("Swedish Meatballs");
+    }
+
+    @Test
     void returnsEmptyForBlankQuery() {
-        service = new ProductSearchServiceImpl(repository, new DamerauLevenshteinFuzzyMatcher());
+        service = newService();
 
         assertThat(service.search("  ")).isEmpty();
     }
