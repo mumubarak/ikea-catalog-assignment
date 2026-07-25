@@ -1,4 +1,43 @@
 package com.ikea.range.catalog.product.controller;
 
+import com.ikea.range.catalog.common.exception.ErrorResponse;
+import com.ikea.range.catalog.product.dto.request.CreateProductRequest;
+import com.ikea.range.catalog.product.dto.response.CreateProductResponse;
+import com.ikea.range.catalog.product.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/products")
+@Tag(name = "Products", description = "Operations for managing catalog products")
 public class ProductController {
+
+    private final ProductService service;
+
+    public ProductController(ProductService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Create a product", description = "Adds a new product to the catalog.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Product created"),
+            @ApiResponse(responseCode = "400", description = "Invalid request payload",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Product name already exists",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public CreateProductResponse createProduct(
+            @Valid @RequestBody CreateProductRequest request) {
+
+        return service.create(request);
+    }
 }
