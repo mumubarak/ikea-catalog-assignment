@@ -1,6 +1,8 @@
 package com.ikea.range.catalog.product.controller;
 
 import com.ikea.range.catalog.common.exception.ErrorResponse;
+import com.ikea.range.catalog.common.pagination.PageQuery;
+import com.ikea.range.catalog.common.pagination.PagedResponse;
 import com.ikea.range.catalog.product.dto.request.CreateProductRequest;
 import com.ikea.range.catalog.product.dto.response.CreateProductResponse;
 import com.ikea.range.catalog.product.dto.response.ProductResponse;
@@ -12,6 +14,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +25,8 @@ import java.util.UUID;
 @RequestMapping("/products")
 @Tag(name = "Products", description = "Operations for managing catalog products")
 public class ProductController {
+
+    private static final Logger log = LoggerFactory.getLogger(ProductController.class);
 
     private final ProductService service;
 
@@ -42,6 +48,17 @@ public class ProductController {
             @Valid @RequestBody CreateProductRequest request) {
 
         return service.create(request);
+    }
+
+    @GetMapping
+    @Operation(summary = "List products", description = "Returns a paginated list of products.")
+    @ApiResponse(responseCode = "200", description = "Page of products")
+    public PagedResponse<ProductResponse> getProducts(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+
+        log.info("GET /products page={} size={}", page, size);
+        return service.getAll(PageQuery.of(page, size));
     }
 
     @GetMapping("/{id}")

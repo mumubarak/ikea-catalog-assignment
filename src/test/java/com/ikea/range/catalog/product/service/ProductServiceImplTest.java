@@ -2,6 +2,8 @@ package com.ikea.range.catalog.product.service;
 
 import com.ikea.range.catalog.common.exception.DuplicateProductException;
 import com.ikea.range.catalog.common.exception.ResourceNotFoundException;
+import com.ikea.range.catalog.common.pagination.PageQuery;
+import com.ikea.range.catalog.common.pagination.PagedResponse;
 import com.ikea.range.catalog.product.dto.request.CreateProductRequest;
 import com.ikea.range.catalog.product.dto.response.CreateProductResponse;
 import com.ikea.range.catalog.product.dto.response.ProductResponse;
@@ -15,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -118,5 +121,24 @@ class ProductServiceImplTest {
         assertThatThrownBy(() -> service.getById(id))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining(id.toString());
+    }
+
+    @Test
+    void getAll_returnsPageWithMetadata() {
+        Product product = new Product(UUID.randomUUID(), "meatballs", "Food",
+                "A classic meatballs.", new BigDecimal("59.99"), "https://ikea.com/meatballs.jpg");
+        PageQuery query = PageQuery.of(0, 2);
+        when(repository.count()).thenReturn(5L);
+        when(repository.findAll(0, 2)).thenReturn(List.of(product));
+
+        PagedResponse<ProductResponse> page = service.getAll(query);
+
+        assertThat(page.content()).hasSize(1);
+        assertThat(page.content().getFirst().name()).isEqualTo("meatballs");
+        assertThat(page.page()).isZero();
+        assertThat(page.size()).isEqualTo(2);
+        assertThat(page.totalElements()).isEqualTo(5);
+        assertThat(page.totalPages()).isEqualTo(3);
+        assertThat(page.hasNext()).isTrue();
     }
 }
