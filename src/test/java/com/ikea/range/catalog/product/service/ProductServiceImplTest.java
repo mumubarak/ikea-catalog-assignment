@@ -1,8 +1,10 @@
 package com.ikea.range.catalog.product.service;
 
 import com.ikea.range.catalog.common.exception.DuplicateProductException;
+import com.ikea.range.catalog.common.exception.ResourceNotFoundException;
 import com.ikea.range.catalog.product.dto.request.CreateProductRequest;
 import com.ikea.range.catalog.product.dto.response.CreateProductResponse;
+import com.ikea.range.catalog.product.dto.response.ProductResponse;
 import com.ikea.range.catalog.product.model.Product;
 import com.ikea.range.catalog.product.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -89,5 +93,30 @@ class ProductServiceImplTest {
                 .hasMessageContaining("meatballs");
 
         verify(repository, never()).save(any(Product.class));
+    }
+
+    @Test
+    void getById_returnsProductDetails() {
+        UUID id = UUID.randomUUID();
+        Product product = new Product(id, "meatballs", "Food",
+                "A classic meatballs.", new BigDecimal("59.99"), "https://ikea.com/meatballs.jpg");
+        when(repository.findById(id)).thenReturn(Optional.of(product));
+
+        ProductResponse response = service.getById(id);
+
+        assertThat(response.id()).isEqualTo(id);
+        assertThat(response.name()).isEqualTo("meatballs");
+        assertThat(response.category()).isEqualTo("Food");
+        assertThat(response.price()).isEqualByComparingTo("59.99");
+    }
+
+    @Test
+    void getById_throwsWhenMissing() {
+        UUID id = UUID.randomUUID();
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getById(id))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining(id.toString());
     }
 }

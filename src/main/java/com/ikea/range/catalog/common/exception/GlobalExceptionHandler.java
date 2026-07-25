@@ -1,7 +1,6 @@
 package com.ikea.range.catalog.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -32,17 +31,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
     }
 
-    // Invalid path/query parameters
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex,
-                                                                   HttpServletRequest request) {
-        Map<String, String> fieldErrors = new LinkedHashMap<>();
-        for (var violation : ex.getConstraintViolations()) {
-            fieldErrors.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage());
-        }
-        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
-    }
-
     // Missing or non-JSON body
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex,
@@ -58,6 +46,13 @@ public class GlobalExceptionHandler {
         String required = ex.getRequiredType() == null ? "expected type" : ex.getRequiredType().getSimpleName();
         String message = "Parameter '" + ex.getName() + "' should be of type " + required;
         return build(HttpStatus.BAD_REQUEST, "Invalid parameter", message, request, null);
+    }
+
+    // Product (or other resource) not found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex,
+                                                        HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "Not found", ex.getMessage(), request, null);
     }
 
     // Product name already taken

@@ -3,6 +3,7 @@ package com.ikea.range.catalog.product.controller;
 import com.ikea.range.catalog.common.exception.ErrorResponse;
 import com.ikea.range.catalog.product.dto.request.CreateProductRequest;
 import com.ikea.range.catalog.product.dto.response.CreateProductResponse;
+import com.ikea.range.catalog.product.dto.response.ProductResponse;
 import com.ikea.range.catalog.product.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -13,6 +14,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/products")
@@ -39,5 +42,17 @@ public class ProductController {
             @Valid @RequestBody CreateProductRequest request) {
 
         return service.create(request);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a product", description = "Returns details for a single product by id.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Product found"),
+            @ApiResponse(responseCode = "404", description = "Product not found",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ProductResponse getProduct(@PathVariable UUID id) {
+
+        return service.getById(id);
     }
 }

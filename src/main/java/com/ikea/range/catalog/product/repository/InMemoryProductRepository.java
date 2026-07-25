@@ -4,7 +4,9 @@ package com.ikea.range.catalog.product.repository;
 import com.ikea.range.catalog.product.model.Product;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
@@ -18,6 +20,11 @@ public class InMemoryProductRepository implements ProductRepository {
         storage.put(product.id(), product);
 
         return product;
+    }
+
+    @Override
+    public Optional<Product> findById(UUID id) {
+        return Optional.ofNullable(storage.get(id));
     }
 
     @Override
